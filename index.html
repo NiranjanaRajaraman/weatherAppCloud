@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>🌦 Simple Weather App</h1>
+
+        <input type="text" id="city" placeholder="Enter city name" required>
+        <button onclick="getWeather()">Get Weather</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function getWeather() {
+            const city = document.getElementById("city").value;
+            const resultDiv = document.getElementById("result");
+
+            if (!city) {
+                resultDiv.innerHTML = "<p class='error'>Please enter a city name.</p>";
+                return;
+            }
+
+            resultDiv.innerHTML = "Loading...";
+
+            // 👉 Replace this with your actual API endpoint
+            const API_URL = "https://coi4lj3utf.execute-api.eu-west-1.amazonaws.com/default/nira-web-function?city=" + encodeURIComponent(city);
+
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                if (data.error) {
+                    resultDiv.innerHTML = `<p class="error">${data.error}</p>`;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result">
+                            <h2>${data.city}</h2>
+                            <p><strong>Description:</strong> ${data.description}</p>
+                            <p><strong>Temperature:</strong> ${data.temp}</p>
+                            <p><strong>Feels Like:</strong> ${data.feels_like}</p>
+                            <p><strong>Humidity:</strong> ${data.humidity}</p>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                resultDiv.innerHTML = `<p class="error">Unable to fetch weather data.</p>`;
+            }
+        }
+    </script>
+
+</body>
+</html>
